@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Organizador Inteligente</title>
+
+<link rel="icon" href="https://cdn-icons-png.flaticon.com/512/747/747310.png">
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:#f2f4f8;
+}
+
+/* ===== INICIO BONITO ===== */
+
+.hero{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+color:white;
+padding:20px;
+}
+
+.hero h1{
+font-size:3rem;
+margin-bottom:10px;
+}
+
+.hero p{
+font-size:1.2rem;
+max-width:500px;
+}
+
+.startBtn{
+margin-top:25px;
+padding:15px 30px;
+font-size:18px;
+border:none;
+border-radius:30px;
+background:white;
+color:#0077ff;
+cursor:pointer;
+transition:0.3s;
+}
+
+.startBtn:hover{
+transform:scale(1.05);
+}
+
+/* ===== ORGANIZADOR ===== */
+
+.app{
+display:none;
+padding:20px;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+h2{
+text-align:center;
+}
+
+input{
+padding:12px;
+margin:5px;
+font-size:16px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+#hora{
+width:120px;
+}
+
+#tarea{
+width:60%;
+}
+
+button{
+padding:10px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-size:16px;
+}
+
+.add{
+background:#28a745;
+color:white;
+}
+
+.delete{
+background:#dc3545;
+color:white;
+}
+
+.move{
+background:#007bff;
+color:white;
+}
+
+.done{
+text-decoration:line-through;
+color:gray;
+}
+
+ul{
+padding:0;
+}
+
+li{
+list-style:none;
+background:#eee;
+margin:8px 0;
+padding:12px;
+border-radius:8px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+}
+
+.controls{
+display:flex;
+gap:4px;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width:600px){
+
+.hero h1{
+font-size:2.2rem;
+}
+
+#tarea{
+width:90%;
+}
+
+button{
+font-size:18px;
+padding:12px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- PANTALLA DE INICIO -->
+
+<section class="hero">
+
+<h1>📅 Organizador Inteligente</h1>
+
+<p>
+Organiza tu día, guarda tus tareas y mantén tu horario bajo control desde cualquier dispositivo.
+</p>
+
+<button class="startBtn" onclick="abrirApp()">Comenzar</button>
+
+</section>
+
+<!-- APLICACIÓN -->
+
+<section class="app" id="app">
+
+<div class="container">
+
+<h2>Mis tareas</h2>
+
+<input type="time" id="hora">
+<input type="text" id="tarea" placeholder="Escribe una tarea">
+<button class="add" onclick="agregarTarea()">Agregar</button>
+
+<ul id="lista"></ul>
+
+</div>
+
+</section>
+
+<script>
+
+function abrirApp(){
+
+document.querySelector(".hero").style.display="none";
+document.querySelector(".app").style.display="block";
+
+}
+
+/* ===== SISTEMA DE TAREAS ===== */
+
+let tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+
+function guardar(){
+localStorage.setItem("tareas", JSON.stringify(tareas));
+}
+
+function mostrar(){
+
+let lista=document.getElementById("lista");
+lista.innerHTML="";
+
+tareas.forEach((t,i)=>{
+
+let li=document.createElement("li");
+
+li.innerHTML=`
+<span onclick="marcar(${i})" class="${t.completa ? 'done' : ''}">
+${t.hora} - ${t.texto}
+</span>
+
+<div class="controls">
+<button class="move" onclick="subir(${i})">⬆️</button>
+<button class="move" onclick="bajar(${i})">⬇️</button>
+<button class="delete" onclick="eliminar(${i})">🗑️</button>
+</div>
+`;
+
+lista.appendChild(li);
+
+});
+
+}
+
+function agregarTarea(){
+
+let hora=document.getElementById("hora").value;
+let texto=document.getElementById("tarea").value;
+
+if(texto==="") return;
+
+tareas.push({
+hora:hora,
+texto:texto,
+completa:false
+});
+
+guardar();
+mostrar();
+
+document.getElementById("tarea").value="";
+}
+
+function eliminar(i){
+tareas.splice(i,1);
+guardar();
+mostrar();
+}
+
+function marcar(i){
+tareas[i].completa=!tareas[i].completa;
+guardar();
+mostrar();
+}
+
+function subir(i){
+
+if(i===0) return;
+
+let temp=tareas[i];
+tareas[i]=tareas[i-1];
+tareas[i-1]=temp;
+
+guardar();
+mostrar();
+}
+
+function bajar(i){
+
+if(i===tareas.length-1) return;
+
+let temp=tareas[i];
+tareas[i]=tareas[i+1];
+tareas[i+1]=temp;
+
+guardar();
+mostrar();
+}
+
+mostrar();
+
+</script>
+
+</body>
+</html>
